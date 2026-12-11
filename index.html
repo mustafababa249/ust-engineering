@@ -88,7 +88,7 @@ nav .wrap{display:flex;align-items:center;justify-content:space-between;height:5
 .res{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:14px 16px;margin-top:8px;border-radius:16px;background:var(--bg);color:var(--tx);text-decoration:none;font-weight:700;transition:transform .2s,color .2s}
 .res:hover{transform:translateX(-4px);color:var(--a)}
 .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:10px 22px;border-radius:99px;font-size:.9rem;z-index:200}
-footer{padding:80px 0 50px;text-align:center;color:var(--sub);font-size:.9rem}
+footer a{color:var(--a);font-weight:700}footer{padding:80px 0 50px;text-align:center;color:var(--sub);font-size:.9rem}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}.rv{opacity:1;transform:none}}
 .fld{width:100%;padding:12px 16px;border-radius:14px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font:inherit;margin-top:8px}
 .btn{padding:10px 20px;border-radius:99px;background:var(--tx);color:var(--bg);font-weight:700;margin-top:10px;margin-inline-end:8px}
@@ -107,6 +107,13 @@ details .res{background:var(--card)}
 .or{text-align:center;color:var(--sub);margin:14px 0 2px}
 .lnk{color:var(--a);font-weight:700;margin-top:10px}
 .tg{font-size:.72rem;font-weight:700;padding:2px 9px;border-radius:99px;background:var(--bd);color:var(--sub);margin-inline-start:8px}.tg.yt{color:#e5484d}.tg.lms{color:var(--a)}.tg.gd{color:#4a90b8}.tg.rec{color:#4a9c7a}
+.dbx{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.ck{display:flex;gap:8px;align-items:center;padding:8px 12px;border-radius:12px;background:var(--bg);font-size:.9rem;cursor:pointer}
+.ck:first-child{grid-column:1/-1;font-weight:700}
+.ck input{accent-color:var(--a)}
+.adb{display:flex;gap:8px;margin-top:14px}
+.adb .btn{margin:0;padding:6px 14px;font-size:.82rem}
+.sub{cursor:pointer}
 </style>
 </head>
 <body>
@@ -148,7 +155,7 @@ details .res{background:var(--card)}
 </section>
 </main>
 
-<footer>مكتبة طلاب كلية الهندسة</footer>
+<footer>مبادرة طلابية غير ربحية · من الطلاب وإلى الطلاب<br><a href="privacy.html">سياسة الخصوصية وإخلاء المسؤولية</a></footer>
 
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="mt"><div class="sheet"><div class="sh-h"><h3 id="mt"></h3><button class="x" id="mx" aria-label="إغلاق">&times;</button></div><div id="mb"></div></div></div>
 
@@ -207,6 +214,9 @@ const h=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=nul
 const okUrl=u=>/^https?:\/\//i.test(String(u||"").trim());
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const dn=d=>d==="common"?"مشترك":(DEPTS.find(x=>x[0]===d)||[0,d])[1];
+const sd=s=>Array.isArray(s.depts)?s.depts:(s.dept&&s.dept!=="common"?[s.dept]:[]);
+const dl=a=>a.length?a.map(dn).join("، "):"مشترك";
+const deptPayload=a=>({depts:a,dept:a[0]||"common"});
 let st={dept:null,sem:null,db:{s:[],r:[],sc:[]},subjects:[],ok:false};
 const root=document.documentElement;
 function theme(t){root.dataset.theme=t;$("tb").textContent=t==="dark"?"☀️":"🌙";store.set("theme",t)}
@@ -215,7 +225,7 @@ $("tb").onclick=()=>theme(root.dataset.theme==="dark"?"light":"dark");
 
 function build(){
   const by={};st.db.r.forEach(r=>{if(okUrl(r.url))(by[r.subject_id]=by[r.subject_id]||[]).push(r)});
-  st.subjects=st.db.s.map(s=>{const items={};(by[s.id]||[]).forEach(r=>(items[r.type]=items[r.type]||[]).push(r));return{id:s.id,dept:s.dept,sem:s.semester,name:s.name,doc:s.doctor||"",items}});
+  st.subjects=st.db.s.map(s=>{const items={};(by[s.id]||[]).forEach(r=>(items[r.type]=items[r.type]||[]).push(r));return{id:s.id,depts:sd(s),sem:s.semester,name:s.name,doc:s.doctor||"",items}});
   $("nf").textContent=st.db.r.filter(r=>okUrl(r.url)).length;
 }
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.12});
@@ -238,7 +248,7 @@ function pick(dept,sem,scroll){
   history.replaceState(null,"","#"+dept+(sem?"/"+sem:""));
 }
 function reveal(id,go){const s=$(id);s.hidden=false;watch(s);if(go)setTimeout(()=>s.scrollIntoView({behavior:"smooth"}),60)}
-function visible(){return st.subjects.filter(s=>s.sem===st.sem&&(s.dept==="common"||s.dept===st.dept))}
+function visible(){return st.subjects.filter(s=>s.sem===st.sem&&(!s.depts.length||s.depts.includes(st.dept)))}
 function renderSubs(){
   const q=$("q").value.trim().toLowerCase(),box=$("subs");
   $("subT").textContent="مواد "+dn(st.dept)+" · الفصل "+st.sem;box.replaceChildren();
@@ -249,12 +259,14 @@ function renderSubs(){
     box.append(e);return;
   }
   list.forEach((s,i)=>{
-    const c=h("button","sub rv");c.style.setProperty("--i",i%6);
+    const c=h("div","sub rv");c.tabIndex=0;c.setAttribute("role","button");c.style.setProperty("--i",i%6);
     c.append(h("h3","",s.name),h("span","doc",s.doc?"المحاضر: "+s.doc:"—"));
     const ch=h("div","chips");let tot=0;
     Object.keys(TYPES).forEach(t=>{const n=(s.items[t]||[]).length;if(n){tot+=n;ch.append(h("span","chip",TYPES[t]+" "+n))}});
     if(!tot)ch.append(h("span","chip zero","لا ملفات بعد"));
-    c.append(ch);c.onclick=()=>openSheet(s);box.append(c);io.observe(c);
+    c.append(ch);
+    if(adm.on){const row=st.db.s.find(x=>x.id===s.id),bar=h("div","adb");bar.append(btn("تعديل",e=>{e.stopPropagation();editSubject(row)}),btn("حذف المادة",e=>{e.stopPropagation();delSubject(row)},"dng"));c.append(bar)}
+    c.onclick=()=>openSheet(s);c.onkeydown=e=>{if(e.key==="Enter"&&e.target===c)openSheet(s)};box.append(c);io.observe(c);
   });
 }
 $("q").oninput=()=>st.dept&&st.sem&&renderSubs();
@@ -295,7 +307,6 @@ async function load(){
   build();refresh();
 }
 function refresh(){if(st.dept&&st.sem){renderSubs();renderSched()}}
-(function(){const m=location.hash.slice(1).split("/");if(DEPTS.some(d=>d[0]===m[0])){const s=+m[1];pick(m[0],s>=1&&s<=10?s:null,false)}})();
 const hi=$("hi");let tk=false;
 addEventListener("scroll",()=>{if(tk)return;tk=true;requestAnimationFrame(()=>{const y=Math.min(scrollY,700);hi.style.opacity=1-y/650;hi.style.transform="translateY("+y*.22+"px) scale("+(1-y/3500)+")";$("pg").style.transform="scaleX("+(scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight))+")";tk=false})},{passive:true});
 
@@ -308,6 +319,7 @@ async function checkAdmin(){
   adm.on=false;adm.user=false;const {data:{session}}=await sb.auth.getSession();
   if(session){adm.user=true;const {data}=await sb.rpc("is_admin");adm.on=data===true}
   $("ab").textContent=adm.on?"⚙️ لوحة التحكم":adm.user?"تسجيل الخروج":"تسجيل الدخول";
+  refresh();
 }
 sb.auth.onAuthStateChange(()=>setTimeout(checkAdmin,0));
 $("ab").onclick=async()=>{if(adm.on)openAdmin();else if(adm.user){await sb.auth.signOut();await checkAdmin();toast("تم تسجيل الخروج")}else openLogin()};
@@ -324,11 +336,36 @@ function openLogin(mode){
   const sw=h("button","lnk",mode==="in"?"ليس لديك حساب؟ أنشئ حساباً":"لديك حساب؟ سجّل الدخول");sw.onclick=()=>openLogin(mode==="in"?"up":"in");
   b.append(g,h("div","or","أو"),e,p,go,h("br"),sw);
 }
+function deptBox(init){
+  const w=h("div","dbx"),boxes=[];
+  const mk=(v,t)=>{const l=h("label","ck"),i=document.createElement("input");i.type="checkbox";i.value=v;l.append(i,h("span","",t));w.append(l);return i};
+  const all=mk("*","مشترك (كل التخصصات)");all.checked=!init.length;
+  DEPTS.forEach(d=>{const i=mk(d[0],d[1]);i.checked=init.includes(d[0]);boxes.push(i)});
+  all.onchange=()=>{if(all.checked)boxes.forEach(i=>i.checked=false);else if(!boxes.some(i=>i.checked))all.checked=true};
+  boxes.forEach(i=>i.onchange=()=>{if(i.checked)all.checked=false;else if(!boxes.some(x=>x.checked))all.checked=true});
+  return{el:w,get:()=>all.checked?[]:boxes.filter(i=>i.checked).map(i=>i.value)};
+}
+function editSubject(s){
+  const b=$("ab2");b.replaceChildren();$("at").textContent="تعديل المادة";$("ad").classList.add("on");
+  const nn=inp("اسم المادة"),dc=inp("اسم المحاضر"),ss=sel(SEMS),dx=deptBox(sd(s));
+  nn.value=s.name;dc.value=s.doctor||"";ss.value=s.semester;
+  b.append(h("div","grp","اسم المادة"),nn,h("div","grp","المحاضر"),dc,h("div","grp","الفصل"),ss,h("div","grp","التخصصات التي تظهر فيها المادة"),dx.el,
+    btn("حفظ",async()=>{if(!nn.value.trim())return;const {error}=await sb.from("subjects").update({name:nn.value.trim(),doctor:dc.value.trim(),semester:+ss.value,...deptPayload(dx.get())}).eq("id",s.id);if(error)return toast(error.message);close();await load();toast("تم الحفظ")}),
+    btn("إلغاء",close));
+}
+async function delSubject(s){
+  if(!confirm("حذف مادة «"+s.name+"» وروابط ملفاتها من الموقع؟\nالملفات المرفوعة تبقى في Google Drive."))return;
+  const fp=st.db.r.filter(r=>r.subject_id===s.id&&r.file_path&&!r.file_path.startsWith("drive:")).map(r=>r.file_path);
+  if(fp.length)await sb.storage.from("files").remove(fp);
+  const {error}=await sb.from("subjects").delete().eq("id",s.id);
+  if(error)return toast(error.message);
+  await load();toast("تم حذف المادة");
+}
 async function importOld(){
   if(!confirm("استيراد بيانات الشيت القديم (الفصل 2)؟"))return;
   try{
     const old=await (await fetch(OLD_API)).json();
-    for(const id in LEGACY){const L=LEGACY[id];if(!st.db.s.some(x=>x.name===L[0]&&x.semester===2)){const {error}=await sb.from("subjects").insert({dept:L[2],semester:2,name:L[0],doctor:L[1]});if(error)throw error}}
+    for(const id in LEGACY){const L=LEGACY[id];if(!st.db.s.some(x=>x.name===L[0]&&x.semester===2)){const {error}=await sb.from("subjects").insert({dept:L[2],depts:L[2]==="common"?[]:[L[2]],semester:2,name:L[0],doctor:L[1]});if(error)throw error}}
     await load();
     const idOf=n=>(st.db.s.find(x=>x.semester===2&&x.name===n)||{}).id;
     const rows=[];
@@ -342,16 +379,15 @@ async function openAdmin(){
   const b=$("ab2");b.replaceChildren();$("at").textContent="لوحة التحكم";$("ad").classList.add("on");
   const ok=async p=>{const {error}=await p;if(error){toast(error.message);return}await load();openAdmin()};
   b.append(h("div","grp","إضافة مادة"));
-  const dd=sel([["common","مشترك"],...DEPTS.map(x=>[x[0],x[1]])]),ss=sel(SEMS),nn=inp("اسم المادة"),dc=inp("اسم المحاضر (اختياري)");
-  b.append(dd,ss,nn,dc,btn("إضافة المادة",()=>nn.value.trim()&&ok(sb.from("subjects").insert({dept:dd.value,semester:+ss.value,name:nn.value.trim(),doctor:dc.value.trim()}))));
+  const dd=deptBox([]),ss=sel(SEMS),nn=inp("اسم المادة"),dc=inp("اسم المحاضر (اختياري)");
+  b.append(h("div","grp","التخصصات (علّم المربعات)"),dd.el,ss,nn,dc,btn("إضافة المادة",()=>nn.value.trim()&&ok(sb.from("subjects").insert({...deptPayload(dd.get()),semester:+ss.value,name:nn.value.trim(),doctor:dc.value.trim()}))));
   b.append(h("div","grp","المواد والملفات"));
   const fs=sel([[0,"كل الفصول"],...SEMS]);fs.value=adm.f;fs.onchange=()=>{adm.f=+fs.value;openAdmin()};b.append(fs);
   st.db.s.filter(s=>!adm.f||s.semester===adm.f).forEach(s=>{
     const dt=h("details");dt.open=adm.open===s.id;dt.ontoggle=()=>{if(dt.open)adm.open=s.id};
-    dt.append(h("summary","","ف"+s.semester+" · "+s.name+" · "+dn(s.dept)));
+    dt.append(h("summary","","ف"+s.semester+" · "+s.name+" · "+dl(sd(s))));
     const row=h("div","ar");
-    row.append(btn("تعديل",async()=>{const n=prompt("اسم المادة",s.name);if(n===null)return;const d=prompt("المحاضر",s.doctor||"");if(d===null)return;ok(sb.from("subjects").update({name:n.trim()||s.name,doctor:d.trim()}).eq("id",s.id))}),
-      btn("حذف المادة",async()=>{if(!confirm("حذف المادة وكل ملفاتها؟"))return;const fp=st.db.r.filter(r=>r.subject_id===s.id&&r.file_path).map(r=>r.file_path);if(fp.length)await sb.storage.from("files").remove(fp);ok(sb.from("subjects").delete().eq("id",s.id))},"dng"));
+    row.append(btn("تعديل",()=>editSubject(s)),btn("حذف المادة",async()=>{await delSubject(s);openAdmin()},"dng"));
     dt.append(row);
     st.db.r.filter(r=>r.subject_id===s.id).forEach(r=>{
       const x=h("div","res");x.append(h("span","",(TYPES[r.type]||r.type)+" · "+r.title),btn("حذف",async()=>{if(!confirm("حذف هذا الملف؟"))return;if(r.file_path){if(r.file_path.startsWith("drive:")){try{await gf("drive/v3/files/"+r.file_path.slice(6),{method:"DELETE"})}catch(e){toast("تعذّر الحذف من Drive، سيُحذف من الموقع فقط")}}else await sb.storage.from("files").remove([r.file_path])}ok(sb.from("resources").delete().eq("id",r.id))},"dng"));dt.append(x);
@@ -362,7 +398,7 @@ async function openAdmin(){
       if(!t.value.trim()||(!f&&!okUrl(url)))return toast("اكتب العنوان وأضف رابطاً أو ملفاً");
       if(f){try{
         await drive();toast("جاري الرفع إلى Drive، لا تغلق الصفحة");
-        const root=await folder("مكتبة الهندسة"),sm=await folder("الفصل "+s.semester,root),sj=await folder(s.name+(s.dept==="common"?"":" ("+dn(s.dept)+")"),sm),fd=await folder(DF[ty.value]||"الملفات",sj);
+        const root=await folder("مكتبة الهندسة"),sm=await folder("الفصل "+s.semester,root),sj=await folder(s.name+(sd(s).length===1?" ("+dn(sd(s)[0])+")":""),sm),fd=await folder(DF[ty.value]||"الملفات",sj);
         const r=await upload(f,fd);url=r.webViewLink;fp="drive:"+r.id;
       }catch(e){return toast("فشل الرفع: "+e.message)}}
       adm.open=s.id;ok(sb.from("resources").insert({subject_id:s.id,type:ty.value,title:t.value.trim(),url,file_path:fp}));
@@ -374,9 +410,10 @@ async function openAdmin(){
     const r=h("div","res");r.append(h("span","",x.day+" · "+s.name+" · "+x.time+" · "+x.kind),btn("حذف",()=>ok(sb.from("schedule").delete().eq("id",x.id)),"dng"));b.append(r)});
   const sj=sel(st.db.s.map(s=>[s.id,"ف"+s.semester+" · "+s.name])),dy=sel(DAYS.map(d=>[d,d])),tm=inp("الوقت مثل 09:00 ص - 11:00 ص"),kd=sel([["محاضرة","محاضرة"],["تتوريال","تتوريال"],["معمل","معمل"]]);
   b.append(sj,dy,tm,kd,btn("إضافة للجدول",()=>tm.value.trim()&&sj.value&&ok(sb.from("schedule").insert({subject_id:+sj.value,day:dy.value,time:tm.value.trim(),kind:kd.value}))));
-  b.append(h("div","grp","أدوات"),btn("ربط Google Drive",async()=>{try{await drive();toast("تم ربط Drive")}catch(e){toast("فشل الربط: "+e.message)}}),btn("استيراد بيانات الشيت القديم",importOld),btn("تسجيل الخروج",async()=>{await sb.auth.signOut();await checkAdmin();close()},"dng"));
+  b.append(h("div","grp","أدوات"),btn("تصدير نسخة احتياطية",()=>{const a=h("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(st.db,null,1)],{type:"application/json"}));a.download="library-backup-"+new Date().toISOString().slice(0,10)+".json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}),btn("ربط Google Drive",async()=>{try{await drive();toast("تم ربط Drive")}catch(e){toast("فشل الربط: "+e.message)}}),btn("استيراد بيانات الشيت القديم",importOld),btn("تسجيل الخروج",async()=>{await sb.auth.signOut();await checkAdmin();close()},"dng"));
 }
 $("depts").addEventListener("pointermove",e=>{const c=e.target.closest(".dept");if(!c)return;const r=c.getBoundingClientRect();c.style.setProperty("--mx",e.clientX-r.left+"px");c.style.setProperty("--my",e.clientY-r.top+"px")});
+(function(){const m=location.hash.slice(1).split("/");if(DEPTS.some(d=>d[0]===m[0])){const s=+m[1];pick(m[0],s>=1&&s<=10?s:null,false)}})();
 checkAdmin();load();
 
 </script>
