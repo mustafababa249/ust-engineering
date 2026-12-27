@@ -2,36 +2,75 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b2545">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="./icon.svg">
 <title>سياسة الخصوصية | مكتبة كلية الهندسة</title>
 <style>
-body{font-family:system-ui,'Segoe UI',Tahoma,sans-serif;background:#f6f3ec;color:#15130e;line-height:1.9;margin:0;padding:40px 20px}
-main{max-width:720px;margin:0 auto;background:#fffdf9;border:1px solid #e4dece;border-radius:20px;padding:36px}
-h1{margin-top:0}h2{margin-top:28px;font-size:1.15rem}
-a{color:#8a6a2b}
+:root{--bg:#f2f4f9;--surface:#fff;--ink:#191b2a;--muted:#687087;--line:#e3e7f0;--primary:#0b2545;--accent:#9b6e1f;--accent-soft:#f6eedc}
+:root[data-theme=dark]{--bg:#0e1020;--surface:#171a2c;--ink:#e8eaf3;--muted:#9aa1b4;--line:#292e48;--primary:#e8eaf3;--accent:#e0b65c;--accent-soft:#332a18}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Cairo',Tahoma,Arial,sans-serif;line-height:1.9}
+main{width:min(760px,calc(100% - 32px));margin:46px auto;background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:clamp(22px,5vw,42px);box-shadow:0 18px 55px rgba(20,34,60,.08)}
+header{display:flex;align-items:center;justify-content:space-between;gap:14px;border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:25px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font-weight:900}
+.mark{width:38px;height:38px;display:grid;place-items:center;border-radius:12px;background:var(--primary);color:var(--bg);font-weight:900}
+button{width:38px;height:38px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);cursor:pointer;font-size:16px}
+h1{font-size:clamp(24px,5vw,34px);margin:0 0 12px;font-weight:900}
+h2{font-size:17px;margin:28px 0 8px}
+p{font-size:13px;color:var(--muted);margin:0 0 12px}
+a{color:var(--accent);font-weight:800;text-decoration:none}
+a:hover{text-decoration:underline}
+.back{display:inline-flex;margin-top:17px;padding:11px 17px;border-radius:12px;background:var(--primary);color:var(--bg)}
+@media(max-width:600px){main{margin:16px auto;padding:22px 18px;border-radius:19px}}
 </style>
 </head>
 <body>
 <main>
+<header>
+ <a class="brand" href="./"><span class="mark">م</span><span>مكتبة كلية الهندسة</span></a>
+ <button id="privacyTheme" type="button" aria-label="تبديل المظهر">☾</button>
+</header>
 <h1>سياسة الخصوصية</h1>
-<p>مكتبة كلية الهندسة هي منصة طلابية غير ربحية لتنظيم المحاضرات والملفات الدراسية.</p>
+<p>مكتبة كلية الهندسة منصة طلابية غير ربحية لتنظيم المحاضرات والملفات والموارد الدراسية لطلاب الهندسة.</p>
 
 <h2>البيانات التي نجمعها</h2>
-<p>عند تسجيل الدخول أو إنشاء حساب نحفظ فقط البريد الإلكتروني، وعند الدخول بحساب Google نستلم الاسم والبريد الإلكتروني. لا نطلب أي صلاحية أخرى على حسابك، ولا نصل إلى رسائلك أو ملفاتك.</p>
+<p>عند تسجيل الدخول أو إنشاء حساب قد نحفظ البريد الإلكتروني، وعند استخدام حساب Google نستلم البيانات الأساسية التي تسمح بها خدمة تسجيل الدخول. لا نطلب صلاحية الوصول إلى رسائلك أو ملفاتك الشخصية.</p>
 
-<h2>كيف نستخدمها</h2>
-<p>تُستخدم هذه البيانات لتسجيل الدخول وتمييز حساب المشرفين الذين يديرون محتوى المكتبة. لا نبيعها ولا نشاركها مع أي جهة أخرى، ولا نستخدمها للإعلانات.</p>
+<h2>كيف نستخدم البيانات</h2>
+<p>تُستخدم البيانات لتسجيل الدخول وتمييز حسابات المشرفين الذين يديرون محتوى المكتبة. لا نبيعها ولا نستخدمها للإعلانات.</p>
 
 <h2>أين تُخزَّن</h2>
-<p>تُخزَّن البيانات لدى مزوّد الخدمة Supabase، وتُحمى بصلاحيات تمنع غير المخوّلين من قراءتها أو تعديلها.</p>
+<p>تُخزَّن بيانات المكتبة لدى مزودي الخدمات المتصلين بها، بما في ذلك Supabase وGoogle Drive، وتخضع لإعدادات الصلاحيات الخاصة بكل خدمة.</p>
 
-<h2>حذف بياناتك</h2>
-<p>يمكنك طلب حذف حسابك وبياناتك في أي وقت عبر التواصل مع مشرفي المكتبة في مجموعة الدفعة.</p>
+<h2>الملفات والروابط</h2>
+<p>قد تتضمن الموارد روابط خارجية إلى Google Drive أو منصات تعليمية أو مواقع أخرى. تخضع هذه الروابط لسياسات الجهات المستضيفة لها.</p>
+
+<h2>حذف البيانات</h2>
+<p>يمكنك طلب حذف حسابك أو بياناتك عبر التواصل مع مشرفي المكتبة.</p>
 
 <h2>تحديثات السياسة</h2>
-<p>قد نحدّث هذه الصفحة عند الحاجة، وتظهر دائماً آخر نسخة هنا.</p>
+<p>قد تُحدّث هذه الصفحة عند الحاجة، وتظهر دائماً آخر نسخة منشورة هنا.</p>
 
-<p><a href="./">العودة إلى المكتبة</a></p>
+<a class="back" href="./">العودة إلى المكتبة ←</a>
 </main>
+<script>
+(function(){
+ const root=document.documentElement;
+ let saved=null;
+ try{saved=localStorage.getItem("theme")}catch(e){}
+ const preferred=saved||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");
+ root.dataset.theme=preferred;
+ const button=document.getElementById("privacyTheme");
+ const paint=()=>button.textContent=root.dataset.theme==="dark"?"☀":"☾";
+ paint();
+ button.addEventListener("click",()=>{
+  root.dataset.theme=root.dataset.theme==="dark"?"light":"dark";
+  try{localStorage.setItem("theme",root.dataset.theme)}catch(e){}
+  paint();
+ });
+})();
+</script>
 </body>
 </html>
