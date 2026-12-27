@@ -1,10 +1,15 @@
-const CACHE_NAME = "engineering-library-shell-v1";
+const CACHE_NAME = "engineering-library-shell-v2";
 const APP_SHELL = [
   "./index.html",
   "./privacy.html",
   "./manifest.webmanifest",
   "./icon.svg"
 ];
+const CACHEABLE_CDN_HOSTS = new Set([
+  "cdn.jsdelivr.net",
+  "fonts.googleapis.com",
+  "fonts.gstatic.com"
+]);
 
 self.addEventListener("install", event => {
   event.waitUntil(
@@ -31,8 +36,27 @@ self.addEventListener("fetch", event => {
 
   const url = new URL(request.url);
 
-  // Shell pages are refreshed from the network when possible, with an offline fallback.
-  if (url.origin === self.location.origin && request.mode === "navigate") {
+  // Never cache Supabase, authentication, or Drive API traffic.
+  // That keeps newly uploaded materials and updated catalogue data fresh.
+  if (url.origin !== self.location.origin) {
+    if (!CACHEABLE_CDN_HOSTS.has(url.hostname)) return;
+
+    event.respondWith(
+      fetch(request)
+        .then(response => {
+          if (response && (response.ok || response.type === "opaque")) {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then(cache => cache.put(request, copy)).catch(() => {});
+          }
+          return response;
+        })
+        .catch(() => caches.match(request))
+    );
+    return;
+  }
+
+  // Network-first for HTML; an earlier shell version is used only when offline.
+  if (request.mode === "navigate") {
     event.respondWith(
       fetch(request)
         .then(response => {
@@ -45,17 +69,14 @@ self.addEventListener("fetch", event => {
     return;
   }
 
-  // Keep successful same-origin assets and previously loaded CDN scripts/fonts for offline use.
+  // Static, same-origin files can be served from cache.
   event.respondWith(
-    caches.match(request).then(cached => {
-      if (cached) return cached;
-      return fetch(request).then(response => {
-        if (response && (response.ok || response.type === "opaque")) {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then(cache => cache.put(request, copy)).catch(() => {});
-        }
-        return response;
-      });
-    })
+    caches.match(request).then(cached => cached || fetch(request).then(response => {
+      if (response && response.ok) {
+        const copy = response.clone();
+        caches.open(CACHE_NAME).then(cache => cache.put(request, copy)).catch(() => {});
+      }
+      return response;
+    }))
   );
 });
