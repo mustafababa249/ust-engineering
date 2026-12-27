@@ -1,0 +1,16 @@
+{
+  "name": "مكتبة كلية الهندسة",
+  "short_name": "مكتبة الهندسة",
+  "description": "المحاضرات والملفات والتمارين والامتحانات لطلاب كلية الهندسة.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f2f4f9",
+  "theme_color": "#0b2545",
+  "icons": [
+    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
