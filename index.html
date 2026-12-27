@@ -293,6 +293,43 @@ footer a:hover{text-decoration:underline}
  .preview-toolbar>.btn,.preview-actions{flex:1}
  .preview-actions .btn{width:100%;text-align:center}
 }
+
+/* Consistent accessible button colors in both themes */
+:root{--action-bg:#0b2545;--action-text:#fff;--action-hover:#173b63}
+:root[data-theme=dark]{--action-bg:#e0b65c;--action-text:#1d1a12;--action-hover:#f1d28d}
+#ab,.btn,.empty button,.resource-actions .btn{
+ background:var(--action-bg);color:var(--action-text);border:1px solid transparent;
+}
+#ab:hover,.btn:hover,.empty button:hover,.resource-actions .btn:hover{
+ background:var(--action-hover);color:var(--action-text);filter:none;
+}
+.btn.dng{background:#b9424c;color:#fff;border-color:transparent}
+.btn.dng:hover{background:#9e3540;color:#fff}
+.btn.secondary{
+ background:var(--surface-2);color:var(--ink);border:1px solid var(--line);
+}
+.btn.secondary:hover{background:var(--accent-soft);color:var(--accent);border-color:var(--accent-2)}
+.btn.gb{
+ display:flex;align-items:center;justify-content:center;gap:9px;width:100%;
+ background:var(--surface-2);color:var(--ink);border:1px solid var(--line);margin:0;
+}
+.btn.gb:hover{background:var(--surface);color:var(--ink);border-color:var(--accent-2)}
+.lnk{background:transparent;color:var(--accent)}
+.tbtn{background:var(--surface-2);color:var(--ink)}
+.x{background:var(--surface-2);color:var(--ink)}
+input[type="file"]{color:var(--ink);background:var(--surface-2);border:1px solid var(--line);border-radius:12px}
+input[type="file"]::file-selector-button{
+ background:var(--primary);color:#fff;border:0;border-radius:8px;padding:8px 12px;
+ margin-inline-end:10px;cursor:pointer;font:700 11px 'Cairo',sans-serif;
+}
+:root[data-theme=dark] input[type="file"]::file-selector-button{background:#e0b65c;color:#1d1a12}
+.resource-actions .btn{margin:0}
+@media(max-width:600px){
+ .resource-actions .btn,.resource-external{min-height:40px}
+ .btn{min-height:40px}
+ .btn.gb{min-height:44px}
+}
+
 </style>
 </head>
 <body>
@@ -586,7 +623,10 @@ function globalSearch(){
   if(!n)gr.append(h("div","none","لا توجد نتائج لهذا البحث."));
 }
 function getPreviewInfo(resource){
-  const raw=String(resource.url||"").trim();
+  let raw=String(resource.url||"").trim();
+  const storedPath=String(resource.file_path||"");
+  const storedDriveId=storedPath.startsWith("drive:")?storedPath.slice(6).trim():"";
+  if(!raw&&storedDriveId)raw="https://drive.google.com/file/d/"+encodeURIComponent(storedDriveId)+"/view";
   if(!okUrl(raw))return{kind:"unsupported",url:""};
   let u;
   try{u=new URL(raw)}catch(e){return{kind:"unsupported",url:raw}}
@@ -594,7 +634,7 @@ function getPreviewInfo(resource){
 
   const host=u.hostname.replace(/^www\./,"").toLowerCase();
   const path=u.pathname.toLowerCase();
-  const driveId=(u.pathname.match(/\/file\/d\/([^/]+)/)||u.pathname.match(/\/(?:document|spreadsheets|presentation)\/d\/([^/]+)/)||[])[1]||u.searchParams.get("id")||String(resource.file_path||"").replace(/^drive:/,"");
+  const driveId=(u.pathname.match(/\/(?:file|document|spreadsheets|presentation)\/d\/([^/]+)/)||[])[1]||u.searchParams.get("id")||storedDriveId;
   if((host==="drive.google.com"||host==="docs.google.com")&&driveId){
     let viewUrl;
     if(path.includes("/document/"))viewUrl="https://docs.google.com/document/d/"+encodeURIComponent(driveId)+"/preview";
@@ -650,7 +690,7 @@ function previewResource(subject,resource){
     iframe.className="preview-frame";
     iframe.src=info.url;
     iframe.title="معاينة "+(resource.title||"الملف");
-    iframe.loading="lazy";
+    iframe.loading="eager";
     iframe.referrerPolicy="strict-origin-when-cross-origin";
     iframe.allow="autoplay; fullscreen; encrypted-media; picture-in-picture";
     iframe.allowFullscreen=true;
