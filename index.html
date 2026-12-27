@@ -279,6 +279,7 @@ footer a:hover{text-decoration:underline}
   <div class="nav-actions">
    <a class="sndl" href="https://sanad-initiative.netlify.app/" target="_blank" rel="noopener noreferrer">سند ↗</a>
    <button class="tbtn" id="ab" type="button">تسجيل الدخول</button>
+   <button class="tbtn" id="installBtn" type="button" hidden>تثبيت</button>
    <button class="tbtn" id="tb" type="button" aria-label="تبديل المظهر">☾</button>
   </div>
  </div>
@@ -702,6 +703,24 @@ checkAdmin();load();
 if("serviceWorker" in navigator){
  window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 }
+let installPrompt=null;
+window.addEventListener("beforeinstallprompt",event=>{
+ event.preventDefault();
+ installPrompt=event;
+ const button=document.getElementById("installBtn");
+ if(button)button.hidden=false;
+});
+document.getElementById("installBtn").addEventListener("click",async()=>{
+ if(!installPrompt)return;
+ installPrompt.prompt();
+ await installPrompt.userChoice;
+ installPrompt=null;
+ document.getElementById("installBtn").hidden=true;
+});
+window.addEventListener("appinstalled",()=>{
+ const button=document.getElementById("installBtn");
+ if(button)button.hidden=true;
+});
 </script>
 </body>
 </html>
