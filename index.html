@@ -261,6 +261,38 @@ footer a:hover{text-decoration:underline}
  *,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
  .rv{opacity:1;transform:none}
 }
+ 
+/* In-site document preview */
+.resource-item{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 14px}
+.resource-info{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;min-width:0}
+.resource-title{font-size:12px;line-height:1.7;overflow-wrap:anywhere}
+.resource-actions{display:flex;align-items:center;gap:7px;flex:none}
+.resource-actions .btn,.resource-external{margin:0;padding:7px 12px;border-radius:10px;font-size:10px;white-space:nowrap}
+.resource-actions .btn{background:var(--primary);color:#fff}
+.resource-external{display:inline-flex;align-items:center;text-decoration:none;background:var(--accent-soft);color:var(--accent);font-weight:900}
+.preview-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:4px 0 12px}
+.preview-toolbar .btn{margin:0}
+.preview-actions{display:flex;gap:7px}
+.preview-open{background:var(--accent-soft);color:var(--accent);text-decoration:none}
+.preview-note{font-size:11px;color:var(--muted);margin:8px 2px 12px;line-height:1.8}
+.preview-frame-wrap{height:min(68vh,760px);min-height:340px;overflow:hidden;border:1px solid var(--line);border-radius:16px;background:#fff;display:flex;align-items:center;justify-content:center}
+.preview-frame{width:100%;height:100%;border:0;background:#fff}
+.preview-image{display:block;max-width:100%;max-height:100%;object-fit:contain}
+.preview-media{display:block;width:100%;max-height:100%;background:#080b12}
+.preview-audio-frame{height:145px;min-height:145px;padding:22px}
+.preview-audio{width:min(100%,520px)}
+.preview-unavailable{background:var(--surface-2);color:var(--ink);border:1px dashed var(--line);flex-direction:column;gap:9px;text-align:center;padding:25px}
+.preview-unavailable p{font-size:11px;color:var(--muted);margin:0;max-width:340px}
+.preview-unavailable-icon{width:58px;height:58px;border-radius:18px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);font-size:27px}
+@media(max-width:600px){
+ .resource-item{align-items:flex-start;flex-direction:column}
+ .resource-actions{width:100%}
+ .resource-actions .btn,.resource-external{flex:1;justify-content:center;text-align:center}
+ .preview-frame-wrap{height:65vh;min-height:300px}
+ .preview-toolbar{align-items:stretch}
+ .preview-toolbar>.btn,.preview-actions{flex:1}
+ .preview-actions .btn{width:100%;text-align:center}
+}
 </style>
 </head>
 <body>
@@ -553,11 +585,117 @@ function globalSearch(){
   });
   if(!n)gr.append(h("div","none","لا توجد نتائج لهذا البحث."));
 }
+function getPreviewInfo(resource){
+  const raw=String(resource.url||"").trim();
+  if(!okUrl(raw))return{kind:"unsupported",url:""};
+  let u;
+  try{u=new URL(raw)}catch(e){return{kind:"unsupported",url:raw}}
+  if(u.protocol!=="https:"&&u.protocol!=="http:")return{kind:"unsupported",url:raw};
+
+  const host=u.hostname.replace(/^www\./,"").toLowerCase();
+  const path=u.pathname.toLowerCase();
+  const driveId=(u.pathname.match(/\/file\/d\/([^/]+)/)||u.pathname.match(/\/(?:document|spreadsheets|presentation)\/d\/([^/]+)/)||[])[1]||u.searchParams.get("id")||String(resource.file_path||"").replace(/^drive:/,"");
+  if((host==="drive.google.com"||host==="docs.google.com")&&driveId){
+    let viewUrl;
+    if(path.includes("/document/"))viewUrl="https://docs.google.com/document/d/"+encodeURIComponent(driveId)+"/preview";
+    else if(path.includes("/spreadsheets/"))viewUrl="https://docs.google.com/spreadsheets/d/"+encodeURIComponent(driveId)+"/preview";
+    else if(path.includes("/presentation/"))viewUrl="https://docs.google.com/presentation/d/"+encodeURIComponent(driveId)+"/preview";
+    else viewUrl="https://drive.google.com/file/d/"+encodeURIComponent(driveId)+"/preview";
+    return{kind:"iframe",url:viewUrl,provider:"Google Drive"};
+  }
+
+  if(host==="youtube.com"||host==="m.youtube.com"||host==="youtu.be"||host==="youtube-nocookie.com"){
+    let id="";
+    if(host==="youtu.be")id=u.pathname.split("/").filter(Boolean)[0]||"";
+    else id=u.searchParams.get("v")||((u.pathname.match(/\/(?:embed|shorts|live)\/([^/]+)/)||[])[1]||"");
+    if(id)return{kind:"iframe",url:"https://www.youtube-nocookie.com/embed/"+encodeURIComponent(id),provider:"YouTube"};
+  }
+
+  const ext=(path.match(/\.([a-z0-9]{2,6})$/)||[])[1]||((String(resource.title||"").toLowerCase().match(/\.([a-z0-9]{2,6})$/)||[])[1]||"");
+  if(ext==="pdf")return{kind:"iframe",url:raw+(u.hash?"&":"#")+"toolbar=1&navpanes=0",provider:"PDF"};
+  if(["png","jpg","jpeg","gif","webp","svg","avif"].includes(ext))return{kind:"image",url:raw,provider:"Image"};
+  if(["mp4","webm","ogv","mov"].includes(ext))return{kind:"video",url:raw,provider:"Video"};
+  if(["mp3","m4a","ogg","wav","opus"].includes(ext))return{kind:"audio",url:raw,provider:"Audio"};
+  if(["doc","docx","ppt","pptx","xls","xlsx"].includes(ext)){
+    return{kind:"iframe",url:"https://view.officeapps.live.com/op/embed.aspx?src="+encodeURIComponent(raw),provider:"Office"};
+  }
+  return{kind:"unsupported",url:raw};
+}
+
+function previewResource(subject,resource){
+  const info=getPreviewInfo(resource);
+  $("mt").textContent=resource.title||"معاينة الملف";
+  const b=$("mb");b.replaceChildren();
+
+  const toolbar=h("div","preview-toolbar");
+  const back=btn("← العودة إلى ملفات المادة",()=>openSheet(subject),"secondary");
+  const actions=h("span","preview-actions");
+  const open=h("a","btn preview-open","فتح في تبويب جديد ↗");
+  open.href=resource.url;open.target="_blank";open.rel="noopener noreferrer";
+  actions.append(open);
+  toolbar.append(back,actions);
+  b.append(toolbar);
+
+  const note=h("p","preview-note");
+  const frame=h("div","preview-frame-wrap");
+  if(info.kind==="iframe"){
+    note.textContent=info.provider==="Google Drive"
+      ?"المعاينة من Google Drive. قد يتطلب الملف صلاحية عرض عامة."
+      :info.provider==="YouTube"
+      ?"تشغيل الفيديو داخل المكتبة."
+      :info.provider==="Office"
+      ?"تتم المعاينة عبر عارض Microsoft Office للملفات المتاحة برابط عام."
+      :"معاينة ملف PDF داخل المكتبة.";
+    const iframe=document.createElement("iframe");
+    iframe.className="preview-frame";
+    iframe.src=info.url;
+    iframe.title="معاينة "+(resource.title||"الملف");
+    iframe.loading="lazy";
+    iframe.referrerPolicy="strict-origin-when-cross-origin";
+    iframe.allow="autoplay; fullscreen; encrypted-media; picture-in-picture";
+    iframe.allowFullscreen=true;
+    frame.append(iframe);
+  }else if(info.kind==="image"){
+    note.textContent="معاينة الصورة داخل المكتبة.";
+    const image=document.createElement("img");
+    image.className="preview-image";
+    image.src=info.url;image.alt=resource.title||"صورة";
+    image.loading="lazy";
+    frame.append(image);
+  }else if(info.kind==="video"){
+    note.textContent="تشغيل الفيديو داخل المكتبة.";
+    const video=document.createElement("video");
+    video.className="preview-media";video.src=info.url;video.controls=true;video.preload="metadata";
+    frame.append(video);
+  }else if(info.kind==="audio"){
+    note.textContent="تشغيل الملف الصوتي داخل المكتبة.";
+    const audio=document.createElement("audio");
+    audio.className="preview-audio";audio.src=info.url;audio.controls=true;audio.preload="metadata";
+    frame.classList.add("preview-audio-frame");frame.append(audio);
+  }else{
+    note.textContent="هذا النوع من الروابط لا يدعم العرض داخل الموقع. استخدم زر الفتح الخارجي للوصول إلى الملف.";
+    frame.classList.add("preview-unavailable");
+    frame.append(h("div","preview-unavailable-icon","↗"),h("strong","","المعاينة غير متاحة لهذا الرابط"),h("p","","يمكنك فتح الملف في تبويب جديد دون مغادرة المكتبة نهائياً."));
+  }
+  b.append(note,frame);
+  $("ov").classList.add("on");
+}
+
 function openSheet(s){
   $("mt").textContent=s.name;const b=$("mb");b.replaceChildren();let n=0;
   Object.keys(TYPES).forEach(t=>{
     const it=s.items[t];if(!it)return;n+=it.length;b.append(h("div","grp",TYPES[t]));
-    it.forEach(x=>{const a=h("a","res");a.href=x.url;a.target="_blank";a.rel="noopener noreferrer";const sr=src(x.url),l=h("span");l.append(h("span","",x.title),h("span","tg "+sr[1],sr[0]));a.append(l,h("span","","↗"));b.append(a)});
+    it.forEach(x=>{
+      const item=h("div","res resource-item");
+      const info=h("span","resource-info");
+      const sr=src(x.url);
+      info.append(h("strong","resource-title",x.title),h("span","tg "+sr[1],sr[0]));
+      const actions=h("span","resource-actions");
+      const preview=btn("معاينة",()=>previewResource(s,x));
+      const external=h("a","resource-external","فتح ↗");
+      external.href=x.url;external.target="_blank";external.rel="noopener noreferrer";
+      actions.append(preview,external);item.append(info,actions);b.append(item);
+    });
   });
   if(!n)b.append(h("p","empty","لا توجد ملفات لهذه المادة حتى الآن."));
   $("ov").classList.add("on");$("mx").focus();
