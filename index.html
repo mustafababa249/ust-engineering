@@ -270,6 +270,9 @@ footer a:hover{text-decoration:underline}
 .resource-actions .btn,.resource-external{margin:0;padding:7px 12px;border-radius:10px;font-size:10px;white-space:nowrap}
 .resource-actions .btn{background:var(--primary);color:#fff}
 .resource-external{display:inline-flex;align-items:center;text-decoration:none;background:var(--accent-soft);color:var(--accent);font-weight:900}
+.resource-download{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;background:var(--surface-2);color:var(--ink);border:1px solid var(--line);font-weight:900}
+.resource-download:hover{background:var(--surface);border-color:var(--accent-2)}
+.preview-actions .resource-download{background:var(--surface-2)!important;color:var(--ink)!important;border:1px solid var(--line)!important}
 .preview-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:4px 0 12px}
 .preview-toolbar .btn{margin:0}
 .preview-actions{display:flex;gap:7px}
@@ -692,6 +695,61 @@ function getPreviewInfo(resource){
   return{kind:"unsupported",url:raw};
 }
 
+function driveFileId(u,storedDriveId){
+  return (u.pathname.match(/\/(?:file|document|spreadsheets|presentation)\/d\/([^/]+)/)||[])[1]||u.searchParams.get("id")||storedDriveId||"";
+}
+function withExt(name,ext){
+  name=String(name||"ملف").trim()||"ملف";
+  if(ext&&!/\.[a-z0-9]{2,6}$/i.test(name))name+="."+ext;
+  return name;
+}
+function getDownloadInfo(resource){
+  let raw=String(resource.url||"").trim();
+  const storedPath=String(resource.file_path||"");
+  const storedDriveId=storedPath.startsWith("drive:")?storedPath.slice(6).trim():"";
+  if(!raw&&storedDriveId)raw="https://drive.google.com/file/d/"+encodeURIComponent(storedDriveId)+"/view";
+  if(!okUrl(raw))return null;
+  let u;
+  try{u=new URL(raw)}catch(e){return null}
+  if(u.protocol!=="https:"&&u.protocol!=="http:")return null;
+
+  const host=u.hostname.replace(/^www\./,"").toLowerCase();
+  const path=u.pathname.toLowerCase();
+  const ext=(path.match(/\.([a-z0-9]{2,6})$/)||[])[1]||((String(resource.title||"").toLowerCase().match(/\.([a-z0-9]{2,6})$/)||[])[1]||"");
+  const driveId=driveFileId(u,storedDriveId);
+
+  if((host==="drive.google.com"||host==="docs.google.com")&&driveId){
+    // الشكل المباشر للتنزيل: يرجّع الملف نفسه بمرفق (attachment) بدل صفحة العرض
+    const url="https://drive.usercontent.google.com/download?id="+encodeURIComponent(driveId)+"&export=download&confirm=t";
+    let nativeExt="";
+    if(host==="docs.google.com"){
+      if(path.includes("/spreadsheets/"))nativeExt="xlsx";
+      else if(path.includes("/presentation/"))nativeExt="pptx";
+      else if(path.includes("/document/"))nativeExt="docx";
+    }
+    return{url:url,name:withExt(resource.title,nativeExt||ext),provider:"Google Drive"};
+  }
+
+  return{url:raw,name:withExt(resource.title,ext),provider:""};
+}
+function downloadLink(resource,label,extraClass){
+  const info=getDownloadInfo(resource);
+  const a=document.createElement("a");
+  a.className="btn resource-download"+(extraClass?" "+extraClass:"");
+  a.textContent=label||"تنزيل ⤓";
+  a.setAttribute("aria-label","تنزيل "+(resource.title||"الملف"));
+  if(!info){
+    a.setAttribute("aria-disabled","true");
+    a.onclick=e=>{e.preventDefault();toast("لا يمكن تنزيل هذا الرابط.")};
+    return a;
+  }
+  a.href=info.url;
+  a.download=info.name;
+  a.rel="noopener";
+  a.onclick=()=>toast("بدأ تنزيل الملف…");
+  return a;
+}
+
 function previewResource(subject,resource){
   const info=getPreviewInfo(resource);
   $("mt").textContent=resource.title||"معاينة الملف";
@@ -702,7 +760,7 @@ function previewResource(subject,resource){
   const actions=h("span","preview-actions");
   const open=h("a","btn preview-open","فتح في تبويب جديد ↗");
   open.href=resource.url;open.target="_blank";open.rel="noopener noreferrer";
-  actions.append(open);
+  actions.append(downloadLink(resource,"تنزيل الملف ⤓"),open);
   toolbar.append(back,actions);
   b.append(toolbar);
 
@@ -762,9 +820,10 @@ function openSheet(s){
       info.append(h("strong","resource-title",x.title),h("span","tg "+sr[1],sr[0]));
       const actions=h("span","resource-actions");
       const preview=btn("معاينة",()=>previewResource(s,x));
+      const download=downloadLink(x,"تنزيل ⤓");
       const external=h("a","resource-external","فتح ↗");
       external.href=x.url;external.target="_blank";external.rel="noopener noreferrer";
-      actions.append(preview,external);item.append(info,actions);b.append(item);
+      actions.append(preview,download,external);item.append(info,actions);b.append(item);
     });
   });
   if(!n)b.append(h("p","empty","لا توجد ملفات لهذه المادة حتى الآن."));
