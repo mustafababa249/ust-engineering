@@ -1049,5 +1049,68 @@ mq.addEventListener('change',init);init();
 })();
 </script>
 
+<style id="calm-design">
+/* Calm editorial treatment; retain existing navy, gold and dark theme tokens. */
+body:before{display:none}
+.hero{min-height:390px;padding:48px 0;background:linear-gradient(125deg,#0b2545,#183957)}
+.hero:before{opacity:.25}.hero:after{opacity:.35}
+.blob{display:none}
+.hero h1{font-size:clamp(2.4rem,5vw,4rem);line-height:1.3;margin:14px 0}
+.hero p{font-size:15px;line-height:1.9}
+.hero-search{margin-top:20px}
+.hero-actions{margin-top:18px}
+.stats{gap:24px;margin-top:24px}
+.stats b{font-size:1.5rem}
+.hero-visual{min-height:240px;opacity:.75;pointer-events:none}
+.engineering-orbit{width:min(240px,24vw)}
+.engineering-orbit:before,.engineering-orbit:after,.orbit-note{animation:none}
+.engineering-orbit:before{transform:rotate(-30deg) scaleY(.55)}
+.engineering-orbit:after{transform:rotate(55deg) scaleY(.46)}
+.orbit-core{width:100px;height:100px;border-radius:26px}
+.orbit-note{padding:6px 9px;box-shadow:none}
+.hero-code{display:none}
+.grad{background:none;color:var(--accent);-webkit-text-fill-color:initial}
+.hero .grad{color:#f0d69d}
+.step{padding-top:38px}
+.section-head{margin-bottom:16px}
+.section-head h2{font-size:clamp(1.55rem,2.8vw,2.1rem);letter-spacing:-.02em}
+.section-head p{font-size:13px}
+.eyebrow{letter-spacing:.8px}
+.depts,.sems,.subs{gap:12px;margin-top:18px}
+.dept,.sub,.year-group{border-radius:16px;box-shadow:none}
+.dept{min-height:130px;padding:17px;gap:10px}
+.dept:before,.dept:after,.sub:before{display:none}
+.dept:hover,.sub:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(21,34,62,.07)}
+.dept .ic{width:40px;height:40px;border-radius:12px}
+.dept .dept-meta{font-size:11px}
+.year-group{padding:14px}
+.sem{font-size:12px}
+.sub{min-height:150px;padding:17px}
+.sub h3{font-size:16px}
+.sub .doc{font-size:12px}
+.chip{font-size:10px}
+.desktop-library-rail{box-shadow:none}
+.desktop-library-rail h3{margin-bottom:6px!important}
+.desktop-library-rail button{transition:background .15s,border-color .15s}
+@media(min-width:901px){
+ main{width:min(94%,1280px)}
+ main .step{padding-top:30px}
+ main>.desktop-library-rail{padding:15px;border-radius:16px}
+}
+@media(max-width:680px){
+ .hero{min-height:0;padding:34px 0}
+ .hero h1{font-size:2.25rem}
+ .hero p{font-size:14px}
+ .hero-visual{display:none}
+ .stats{gap:15px}
+ .step{padding-top:25px}
+ .dept{min-height:112px;padding:13px}
+ .dept strong{font-size:14px}
+ .section-head p{font-size:12px}
+ .mobile-bottom{box-shadow:none}
+ .mobile-years button{border-radius:12px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+</style>
 </body>
 </html>
