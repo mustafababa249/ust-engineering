@@ -1013,5 +1013,41 @@ mq.addEventListener('change',init);init();
 })();
 </script>
 
+<style id="desktop-library-layout">
+@media(min-width:901px){
+ main{display:grid;grid-template-columns:minmax(0,1fr) 245px;gap:28px;align-items:start;width:min(94%,1400px);margin:auto}
+ main>.wrap{width:100%;grid-column:1;min-width:0}
+ main>.desktop-library-rail{grid-column:2;grid-row:1 / span 5;position:sticky;top:90px;align-self:start;max-height:calc(100vh - 110px);overflow:auto;padding:18px;background:var(--surface);border:1px solid var(--line);border-radius:20px}
+ .desktop-library-rail h3{font-size:16px;margin:0 0 12px}
+ .desktop-library-rail p{font-size:12px;color:var(--muted);margin:0 0 12px}
+ .desktop-library-rail button{width:100%;display:flex;justify-content:space-between;align-items:center;padding:11px;margin:5px 0;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);color:var(--ink);text-align:right;font-size:12px}
+ .desktop-library-rail button:hover,.desktop-library-rail button[aria-current=true]{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+ .desktop-library-rail .desktop-terms{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+ .desktop-library-rail .desktop-terms button{justify-content:center}
+ main .depts{grid-template-columns:repeat(3,minmax(0,1fr))}
+ main .sems{grid-template-columns:repeat(3,minmax(0,1fr))}
+ main .year-terms{grid-template-columns:repeat(2,minmax(0,1fr))}
+ main .subs{grid-template-columns:repeat(2,minmax(0,1fr))}
+ main .step{padding-top:40px}
+}
+@media(min-width:1200px){main .depts{grid-template-columns:repeat(4,minmax(0,1fr))}main .subs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:900px){.desktop-library-rail{display:none}}
+</style>
+<script>
+(function(){
+ const main=document.querySelector('main');if(!main)return;
+ const rail=document.createElement('aside');rail.className='desktop-library-rail';rail.setAttribute('aria-label','التنقل السريع للمكتبة');
+ rail.innerHTML='<h3>التنقل السريع</h3><p>اختر تخصصك ثم السنة والفصل</p><button type="button" data-action="departments">كل التخصصات</button><div class="desktop-years"></div><div class="desktop-terms"></div><button type="button" data-action="subjects">المواد الدراسية</button><button type="button" data-action="latest">أحدث الإضافات</button>';
+ main.append(rail);
+ const ys=rail.querySelector('.desktop-years'),ts=rail.querySelector('.desktop-terms');
+ let year=1;
+ for(let y=1;y<=5;y++){const b=document.createElement('button');b.type='button';b.dataset.year=y;b.textContent='السنة '+y;b.onclick=()=>{year=y;sync();document.getElementById('s-sem').hidden=false;document.getElementById('s-sem').scrollIntoView({behavior:'smooth'});};ys.append(b)}
+ for(let n=1;n<=10;n++){const b=document.createElement('button');b.type='button';b.dataset.sem=n;b.textContent='فصل '+n;b.onclick=()=>{if(!st.dept){document.getElementById('s-dept').scrollIntoView({behavior:'smooth'});return;}pick(st.dept,n,true);};ts.append(b)}
+ function sync(){rail.querySelectorAll('[data-year]').forEach(b=>b.setAttribute('aria-current',String(+b.dataset.year===year)));rail.querySelectorAll('[data-sem]').forEach(b=>{b.hidden=Math.ceil(+b.dataset.sem/2)!==year;b.setAttribute('aria-current',String(+b.dataset.sem===st.sem))});rail.querySelector('p').textContent=st.dept?dn(st.dept):'اختر تخصصك ثم السنة والفصل';}
+ rail.onclick=e=>{const b=e.target.closest('[data-action]');if(!b)return;const a=b.dataset.action;if(a==='departments')document.getElementById('s-dept').scrollIntoView({behavior:'smooth'});if(a==='subjects'&&st.sem)document.getElementById('s-sub').scrollIntoView({behavior:'smooth'});if(a==='latest'){document.getElementById('s-new').hidden=false;document.getElementById('s-new').scrollIntoView({behavior:'smooth'});}};
+ const original=window.mobileNavSync;window.mobileNavSync=function(next){if(original)original(next);if(window.innerWidth>=901){if(st.sem)year=Math.ceil(st.sem/2);sync();}};sync();
+})();
+</script>
+
 </body>
 </html>
