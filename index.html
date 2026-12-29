@@ -478,9 +478,6 @@ a.btn.preview-open,.preview-open{
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
-<script src="https://accounts.google.com/gsi/client" async defer></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script>
 const SB_URL="https://pgmqxwfwskdmutgqnfgr.supabase.co",SB_KEY="sb_publishable_pFny7MIygUqxdYwa4XEXaQ_30J_35mb";
 const OLD_API="https://script.google.com/macros/s/AKfycbxNZjJbNQ-l7rtWHKSlD_zz3CTGCojgo9OiFF9jQmO9CsoJ-yJuPC4v7JiHFheXLN4/exec";
 const sb=supabase.createClient(SB_URL,SB_KEY,{auth:{flowType:'pkce'}});
@@ -953,7 +950,7 @@ window.addEventListener("appinstalled",()=>{
  .mobile-path{position:sticky;top:62px;z-index:45;display:flex;align-items:center;gap:7px;background:var(--surface);border-bottom:1px solid var(--line);padding:9px 14px;overflow:auto;white-space:nowrap;scrollbar-width:none}
  .mobile-path button{background:var(--surface-2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:6px 12px;flex:none;font-size:11px}
  .mobile-path span{font-size:11px;color:var(--accent)}
- .mobile-bottom{position:fixed;bottom:0;left:0;right:0;z-index:90;background:var(--surface);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:6px 8px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -5px 20px #0000000d}
+ .mobile-bottom{position:fixed;top:auto;bottom:0;left:0;right:0;z-index:90;border-bottom:0;backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--surface);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:6px 8px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -5px 20px #0000000d}
  .mobile-bottom button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:transparent;color:var(--muted);border-radius:10px;min-height:48px;font-size:10px;font-weight:700}
  .mobile-bottom button svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
  .mobile-bottom button.active{background:var(--accent-soft);color:var(--accent)}
