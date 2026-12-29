@@ -270,8 +270,9 @@ footer a:hover{text-decoration:underline}
 .resource-actions .btn,.resource-external{margin:0;padding:7px 12px;border-radius:10px;font-size:10px;white-space:nowrap}
 .resource-actions .btn{background:var(--primary);color:#fff}
 .resource-external{display:inline-flex;align-items:center;text-decoration:none;background:var(--accent-soft);color:var(--accent);font-weight:900}
-.resource-download{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;background:var(--surface-2);color:var(--ink);border:1px solid var(--line);font-weight:900}
-.resource-download:hover{background:var(--surface);border-color:var(--accent-2)}
+.resource-download{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font-weight:900}
+.resource-actions a.btn.resource-download{background:var(--surface-2)!important;color:var(--ink)!important;border:1px solid var(--line)!important}
+.resource-actions a.btn.resource-download:hover{background:var(--surface)!important;border-color:var(--accent-2)!important}
 .preview-actions .resource-download{background:var(--surface-2)!important;color:var(--ink)!important;border:1px solid var(--line)!important}
 .preview-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:4px 0 12px}
 .preview-toolbar .btn{margin:0}
@@ -292,9 +293,10 @@ footer a:hover{text-decoration:underline}
  .resource-actions{width:100%}
  .resource-actions .btn,.resource-external{flex:1;justify-content:center;text-align:center}
  .preview-frame-wrap{height:65vh;min-height:300px}
- .preview-toolbar{align-items:stretch}
- .preview-toolbar>.btn,.preview-actions{flex:1}
- .preview-actions .btn{width:100%;text-align:center}
+ .preview-toolbar{align-items:stretch;flex-direction:column;gap:8px}
+ .preview-toolbar>.btn{width:100%}
+ .preview-actions{width:100%;display:flex;gap:7px}
+ .preview-actions .btn{flex:1 1 0;min-width:0;width:auto;white-space:normal;text-align:center}
 }
 
 /* Consistent accessible button colors in both themes */
